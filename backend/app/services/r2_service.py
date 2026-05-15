@@ -46,5 +46,9 @@ def list_chapters() -> list[dict]:
         raise HTTPException(status_code=503, detail="Content storage unavailable")
 
 
+def get_quiz_by_id(quiz_id: str) -> dict:
+    return _get_object(f"quizzes/{quiz_id}.json")
+
+
 def get_search_index() -> dict:
     return _get_object("embeddings/search-index.json")

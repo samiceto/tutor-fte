@@ -13,5 +13,9 @@ class Settings(BaseSettings):
     api_key: str = "changeme"
     free_tier_max_chapter_order: int = 5
 
+    openai_api_key: str = ""
+    openai_model: str = "gpt-4o-mini"
+    admin_user_id: str = "admin-user"
+
 
 settings = Settings()
