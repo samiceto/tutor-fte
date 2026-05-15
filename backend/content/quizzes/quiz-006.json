@@ -1,0 +1,13 @@
+{
+  "id": "quiz-006",
+  "chapter_id": "ch-006",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "Why are pods considered ephemeral in Kubernetes?", "options": ["A: They automatically expire after 24 hours", "B: When a pod dies it is gone; a new pod gets a new IP", "C: Pods cannot store persistent data", "D: Pods are deleted after each deployment"]},
+    {"index": 1, "text": "What does the Deployment's 'selector.matchLabels' field do?", "options": ["A: Filters which nodes the pods run on", "B: Identifies which pods belong to this Deployment", "C: Sets environment variables on pods", "D: Configures the rolling update strategy"]},
+    {"index": 2, "text": "What is the difference between resource 'requests' and 'limits' in Kubernetes?", "options": ["A: They are the same thing", "B: Requests are the maximum; limits are the minimum", "C: Requests are minimum guaranteed resources; limits are the maximum allowed", "D: Requests apply to CPU only; limits apply to memory only"]},
+    {"index": 3, "text": "Which kubectl command updates the image of a running deployment?", "options": ["A: kubectl update deployment", "B: kubectl set image deployment/<name> <container>=<new-image>", "C: kubectl patch image deployment/<name>", "D: kubectl replace deployment/<name>"]},
+    {"index": 4, "text": "What does a readiness probe do?", "options": ["A: Restarts the container if it fails", "B: Checks if the app is alive", "C: Removes the pod from the load balancer until it passes", "D: Scales the deployment automatically"]}
+  ],
+  "answer_key": ["B", "B", "C", "B", "C"]
+}

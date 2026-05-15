@@ -1,0 +1,13 @@
+{
+  "id": "quiz-005",
+  "chapter_id": "ch-005",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "What is the smallest deployable unit in Kubernetes?", "options": ["A: Container", "B: Node", "C: Pod", "D: Deployment"]},
+    {"index": 1, "text": "Which control plane component stores the entire cluster state?", "options": ["A: API Server", "B: Scheduler", "C: kubelet", "D: etcd"]},
+    {"index": 2, "text": "Kubernetes uses a ______ model: you declare what you want and it continuously works to match reality.", "options": ["A: Imperative", "B: Declarative", "C: Sequential", "D: Reactive"]},
+    {"index": 3, "text": "Which kubectl command shows detailed information including events for a pod?", "options": ["A: kubectl get pod <name>", "B: kubectl logs <name>", "C: kubectl describe pod <name>", "D: kubectl inspect pod <name>"]},
+    {"index": 4, "text": "What does the Kubernetes Scheduler do?", "options": ["A: Runs containers on nodes", "B: Assigns pods to nodes based on resource availability", "C: Monitors pod health and restarts failures", "D: Routes network traffic between pods"]}
+  ],
+  "answer_key": ["C", "D", "B", "C", "B"]
+}

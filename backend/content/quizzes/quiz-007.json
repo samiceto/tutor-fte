@@ -1,0 +1,13 @@
+{
+  "id": "quiz-007",
+  "chapter_id": "ch-007",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "Why can't you use a pod's IP address directly to communicate between services?", "options": ["A: Pod IPs are always private", "B: Pods are ephemeral and get new IPs when restarted", "C: Kubernetes blocks direct pod-to-pod communication", "D: Pod IPs change every minute"]},
+    {"index": 1, "text": "Which Service type is only accessible within the cluster?", "options": ["A: NodePort", "B: LoadBalancer", "C: ExternalName", "D: ClusterIP"]},
+    {"index": 2, "text": "Within the same Kubernetes namespace, how do you reach a Service by DNS?", "options": ["A: Use the pod IP address", "B: Use just the service name as the hostname", "C: Use the full domain: <service>.<namespace>.svc.cluster.local", "D: Use the node's IP address"]},
+    {"index": 3, "text": "What does an Ingress resource do?", "options": ["A: Creates a LoadBalancer for each service", "B: Routes HTTP traffic to multiple services based on host/path rules", "C: Provides persistent storage for pods", "D: Encrypts pod-to-pod traffic"]},
+    {"index": 4, "text": "What is required in the cluster for Ingress resources to work?", "options": ["A: A Secret with TLS certificates", "B: A ConfigMap named ingress-config", "C: An Ingress Controller (e.g., nginx-ingress)", "D: The LoadBalancer service type"]}
+  ],
+  "answer_key": ["B", "D", "B", "B", "C"]
+}

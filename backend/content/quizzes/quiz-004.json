@@ -1,0 +1,13 @@
+{
+  "id": "quiz-004",
+  "chapter_id": "ch-004",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "How do services communicate with each other in Docker Compose?", "options": ["A: Via localhost and fixed ports", "B: Using the service name as a hostname on the shared Compose network", "C: Through environment variables only", "D: They cannot communicate directly"]},
+    {"index": 1, "text": "Which command starts all Compose services in the background?", "options": ["A: docker compose start -d", "B: docker compose run", "C: docker compose up -d", "D: docker compose deploy"]},
+    {"index": 2, "text": "What does 'depends_on' in a Compose file guarantee?", "options": ["A: The dependent service is healthy before the depending service starts", "B: Startup order only — not that the service is ready to accept connections", "C: The services share the same volume", "D: Both services use the same image"]},
+    {"index": 3, "text": "How does Docker Compose automatically load environment variables?", "options": ["A: It reads from /etc/environment", "B: You must always use the env_file directive explicitly", "C: It automatically reads a .env file in the same directory as docker-compose.yml", "D: Environment variables must be set inline only"]},
+    {"index": 4, "text": "Which command removes containers AND their volumes?", "options": ["A: docker compose down", "B: docker compose rm -v", "C: docker compose down -v", "D: docker compose stop --volumes"]}
+  ],
+  "answer_key": ["B", "C", "B", "C", "C"]
+}

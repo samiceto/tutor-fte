@@ -1,0 +1,13 @@
+{
+  "id": "quiz-009",
+  "chapter_id": "ch-009",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "What is the difference between a liveness probe and a readiness probe?", "options": ["A: They are the same", "B: Liveness restarts the container if it fails; readiness removes it from the load balancer", "C: Readiness restarts the container; liveness removes it from load balancing", "D: Liveness applies to the node; readiness applies to the pod"]},
+    {"index": 1, "text": "What does the HorizontalPodAutoscaler (HPA) do?", "options": ["A: Adds more nodes to the cluster", "B: Automatically adjusts the number of pod replicas based on metrics", "C: Horizontally scales the container's CPU", "D: Balances traffic across nodes"]},
+    {"index": 2, "text": "Why is the preStop lifecycle hook set to 'sleep 5' in the deployment manifest?", "options": ["A: To warm up the container", "B: To give the load balancer time to stop routing traffic before SIGTERM", "C: To delay the readiness probe", "D: To allow in-flight requests to complete in the database"]},
+    {"index": 3, "text": "What is the purpose of setting both 'requests' and 'limits' for a container?", "options": ["A: Requests set the billing; limits set the performance tier", "B: Requests help the Scheduler place pods; limits prevent one pod starving others", "C: They are only needed for StatefulSets", "D: Limits are required by Kubernetes; requests are optional"]},
+    {"index": 4, "text": "Where should FastAPI health check endpoints be used in a Kubernetes deployment?", "options": ["A: As livenessProbe and readinessProbe httpGet targets", "B: Only in the Ingress configuration", "C: They are not needed in Kubernetes", "D: Only during initial deployment"]}
+  ],
+  "answer_key": ["B", "B", "B", "B", "A"]
+}

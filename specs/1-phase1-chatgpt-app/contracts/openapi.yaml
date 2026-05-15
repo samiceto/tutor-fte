@@ -1,0 +1,576 @@
+openapi: "3.1.0"
+info:
+  title: Course Companion FTE — Phase 1 Backend API
+  description: |
+    Deterministic FastAPI backend for the Course Companion FTE.
+    NO LLM inference occurs in this backend.
+    All endpoints return JSON. Authentication via X-API-Key header.
+  version: "1.0.0"
+
+servers:
+  - url: https://course-companion.fly.dev
+    description: Production (Fly.io)
+  - url: http://localhost:8000
+    description: Local development
+
+security:
+  - ApiKeyAuth: []
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    Chapter:
+      type: object
+      required: [id, title, content, order, tier]
+      properties:
+        id:
+          type: string
+          example: "ch-001"
+        title:
+          type: string
+          example: "Introduction to Containers"
+        content:
+          type: string
+          description: Full Markdown text of the chapter; served verbatim.
+        order:
+          type: integer
+          example: 1
+        tier:
+          type: string
+          enum: [free, premium]
+        next_id:
+          type: string
+          nullable: true
+          example: "ch-002"
+        previous_id:
+          type: string
+          nullable: true
+          example: null
+        tags:
+          type: array
+          items:
+            type: string
+
+    ChapterMeta:
+      type: object
+      description: Chapter metadata without full content body.
+      required: [id, title, order, tier]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        order:
+          type: integer
+        tier:
+          type: string
+          enum: [free, premium]
+        next_id:
+          type: string
+          nullable: true
+        previous_id:
+          type: string
+          nullable: true
+
+    QuizQuestion:
+      type: object
+      required: [index, text, options]
+      properties:
+        index:
+          type: integer
+        text:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+          minItems: 2
+          maxItems: 4
+
+    Quiz:
+      type: object
+      required: [id, chapter_id, questions, passing_score]
+      properties:
+        id:
+          type: string
+          example: "quiz-001"
+        chapter_id:
+          type: string
+          example: "ch-001"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        passing_score:
+          type: integer
+          example: 70
+          description: Minimum score percentage to pass.
+
+    QuizSubmitRequest:
+      type: object
+      required: [user_id, answers]
+      properties:
+        user_id:
+          type: string
+          description: Opaque user identifier from ChatGPT App.
+        answers:
+          type: array
+          items:
+            type: string
+          description: Answers in question order, values like "A", "B", "C", "D".
+
+    QuizResult:
+      type: object
+      required: [quiz_id, user_id, score, passed, correct_answers, graded_at]
+      properties:
+        quiz_id:
+          type: string
+        user_id:
+          type: string
+        score:
+          type: integer
+          description: Percentage score 0–100.
+        passed:
+          type: boolean
+        correct_answers:
+          type: array
+          items:
+            type: string
+          description: The correct answer for each question (revealed after submission).
+        graded_at:
+          type: string
+          format: date-time
+
+    SearchResult:
+      type: object
+      required: [sections]
+      properties:
+        sections:
+          type: array
+          items:
+            type: object
+            required: [id, chapter_id, text, score]
+            properties:
+              id:
+                type: string
+              chapter_id:
+                type: string
+              text:
+                type: string
+                description: The relevant section text (~200 words).
+              score:
+                type: number
+                description: BM25 relevance score.
+        query:
+          type: string
+
+    StudentProgress:
+      type: object
+      required: [user_id, completed_chapters, quiz_scores, streak_days, last_active_date, total_chapters]
+      properties:
+        user_id:
+          type: string
+        completed_chapters:
+          type: array
+          items:
+            type: string
+          description: List of chapter IDs the student has completed.
+        quiz_scores:
+          type: object
+          additionalProperties:
+            type: integer
+          description: Map of chapter_id to best quiz score percentage.
+        streak_days:
+          type: integer
+          description: Number of consecutive days with at least one chapter completion.
+        last_active_date:
+          type: string
+          format: date
+          nullable: true
+        total_chapters:
+          type: integer
+          description: Total chapters in the course (for progress percentage).
+
+    ProgressUpdateRequest:
+      type: object
+      required: [chapter_id]
+      properties:
+        chapter_id:
+          type: string
+          description: The chapter being marked complete.
+
+    AccessCheckResult:
+      type: object
+      required: [access, user_id, chapter_id, tier]
+      properties:
+        access:
+          type: string
+          enum: [granted, denied]
+        user_id:
+          type: string
+        chapter_id:
+          type: string
+        tier:
+          type: string
+          enum: [free, premium]
+        reason:
+          type: string
+          nullable: true
+          description: Human-readable reason for denial (e.g. "Premium content").
+
+    CourseComplete:
+      type: object
+      required: [message, chapter_id]
+      properties:
+        message:
+          type: string
+          example: "course_complete"
+        chapter_id:
+          type: string
+          description: The last chapter in the course.
+
+    ErrorResponse:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+
+paths:
+  /chapters:
+    get:
+      operationId: listChapters
+      summary: List all chapter metadata
+      description: Returns ordered list of all chapters (metadata only, no content body).
+      parameters:
+        - name: X-User-ID
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Opaque student identifier.
+      responses:
+        "200":
+          description: Ordered list of chapter metadata.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  chapters:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ChapterMeta"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chapters/{chapter_id}:
+    get:
+      operationId: getChapter
+      summary: Get full chapter content
+      description: Returns the complete chapter text verbatim from Cloudflare R2.
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "ch-001"
+        - name: X-User-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Full chapter content.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chapter"
+        "404":
+          description: Chapter not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Content storage unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chapters/{chapter_id}/next:
+    get:
+      operationId: getNextChapter
+      summary: Get next chapter in sequence
+      description: |
+        Returns metadata of the next chapter. If this is the last chapter,
+        returns a course_complete message.
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-User-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Next chapter metadata or course complete signal.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ChapterMeta"
+                  - $ref: "#/components/schemas/CourseComplete"
+        "404":
+          description: Chapter not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chapters/{chapter_id}/previous:
+    get:
+      operationId: getPreviousChapter
+      summary: Get previous chapter in sequence
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-User-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Previous chapter metadata.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChapterMeta"
+        "404":
+          description: Chapter not found or already at first chapter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /search:
+    get:
+      operationId: searchContent
+      summary: Search course content using BM25 keyword ranking
+      description: |
+        Returns the top N most relevant ~200-word sections from course content.
+        Uses BM25 keyword ranking — no LLM inference.
+        ChatGPT should use these sections as grounding context for answers.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query string.
+          example: "difference between container and VM"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 3
+            minimum: 1
+            maximum: 10
+          description: Number of sections to return.
+        - name: X-User-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Top matching sections.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResult"
+        "422":
+          description: Missing or empty query.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quizzes/{chapter_id}:
+    get:
+      operationId: getQuiz
+      summary: Get quiz questions for a chapter
+      description: |
+        Returns quiz questions and answer options WITHOUT the answer key.
+        The answer key is never exposed to the client.
+      parameters:
+        - name: chapter_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-User-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Quiz questions (no answer key).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quiz"
+        "404":
+          description: No quiz found for this chapter.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /quizzes/{quiz_id}/submit:
+    post:
+      operationId: submitQuiz
+      summary: Submit quiz answers for grading
+      description: |
+        Grades answers against the stored answer key (deterministic, no LLM).
+        Returns score, pass/fail, and the correct answers.
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-User-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizSubmitRequest"
+      responses:
+        "200":
+          description: Graded result with score and correct answers.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizResult"
+        "404":
+          description: Quiz not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Answer count does not match question count.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /progress/{user_id}:
+    get:
+      operationId: getProgress
+      summary: Get student progress summary
+      description: Returns completed chapters, quiz scores, streak, and last active date.
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Student progress summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProgress"
+
+    put:
+      operationId: updateProgress
+      summary: Mark a chapter as completed
+      description: Idempotent — marking the same chapter twice has no additional effect.
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgressUpdateRequest"
+      responses:
+        "200":
+          description: Updated progress summary.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentProgress"
+        "422":
+          description: Invalid chapter_id.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /access/check:
+    get:
+      operationId: checkAccess
+      summary: Check if a user can access a chapter
+      description: |
+        Returns access_granted or access_denied based on user tier.
+        Free tier: chapters 1–5. Premium: all chapters.
+      parameters:
+        - name: chapter_id
+          in: query
+          required: true
+          schema:
+            type: string
+          example: "ch-006"
+        - name: user_id
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Access decision.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccessCheckResult"
+        "401":
+          description: Unauthenticated request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"

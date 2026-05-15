@@ -1,0 +1,33 @@
+{
+  "id": "quiz-001",
+  "chapter_id": "ch-001",
+  "passing_score": 70,
+  "questions": [
+    {
+      "index": 0,
+      "text": "Which of the following best describes a container?",
+      "options": ["A: A full operating system copy running on a hypervisor", "B: An isolated process that shares the host OS kernel", "C: A virtual machine with its own kernel", "D: A physical server partition"]
+    },
+    {
+      "index": 1,
+      "text": "Which Linux kernel features do containers use for isolation and resource limits?",
+      "options": ["A: Hypervisors and emulators", "B: Namespaces and cgroups", "C: VirtualBox and KVM", "D: BIOS and UEFI"]
+    },
+    {
+      "index": 2,
+      "text": "Compared to Virtual Machines, containers typically have which startup time?",
+      "options": ["A: Minutes", "B: Hours", "C: Milliseconds", "D: Seconds to minutes"]
+    },
+    {
+      "index": 3,
+      "text": "What is the main security trade-off of containers compared to VMs?",
+      "options": ["A: Containers are always more secure than VMs", "B: Containers cannot run network services", "C: Containers share the host kernel, so a kernel vulnerability affects all containers", "D: Containers use more memory than VMs"]
+    },
+    {
+      "index": 4,
+      "text": "When should you prefer a Virtual Machine over a container?",
+      "options": ["A: When you need fast startup times for microservices", "B: When you need strong OS-level isolation or to run a different OS than the host", "C: When you want lightweight deployments", "D: When building cloud-native applications"]
+    }
+  ],
+  "answer_key": ["B", "B", "C", "C", "B"]
+}

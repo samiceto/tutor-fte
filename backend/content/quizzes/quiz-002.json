@@ -1,0 +1,33 @@
+{
+  "id": "quiz-002",
+  "chapter_id": "ch-002",
+  "passing_score": 70,
+  "questions": [
+    {
+      "index": 0,
+      "text": "What is a Docker image?",
+      "options": ["A: A running container instance", "B: A read-only template used to create containers", "C: A registry for storing containers", "D: A virtual machine snapshot"]
+    },
+    {
+      "index": 1,
+      "text": "Which command runs a container in the background (detached mode)?",
+      "options": ["A: docker run -it", "B: docker start", "C: docker run -d", "D: docker pull"]
+    },
+    {
+      "index": 2,
+      "text": "How do you map port 8080 on the host to port 8000 inside the container?",
+      "options": ["A: docker run --port 8080-8000", "B: docker run -p 8000:8080", "C: docker run -p 8080:8000", "D: docker expose 8080:8000"]
+    },
+    {
+      "index": 3,
+      "text": "What happens to data written inside a container when it stops, by default?",
+      "options": ["A: It is saved to Docker Hub", "B: It persists in the image", "C: It is lost", "D: It is moved to a volume automatically"]
+    },
+    {
+      "index": 4,
+      "text": "Which command shows only currently running containers?",
+      "options": ["A: docker images", "B: docker ps -a", "C: docker ps", "D: docker list"]
+    }
+  ],
+  "answer_key": ["B", "C", "C", "C", "C"]
+}

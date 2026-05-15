@@ -1,0 +1,13 @@
+{
+  "id": "quiz-003",
+  "chapter_id": "ch-003",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "Which Dockerfile instruction sets the working directory inside the container?", "options": ["A: RUN", "B: WORKDIR", "C: ENV", "D: COPY"]},
+    {"index": 1, "text": "Why should you COPY requirements.txt and run pip install BEFORE copying your application code?", "options": ["A: It is a Docker requirement", "B: To maximise layer cache hits — pip install only reruns when requirements.txt changes", "C: Application code must come last alphabetically", "D: It reduces image size"]},
+    {"index": 2, "text": "What is the purpose of a .dockerignore file?", "options": ["A: To list files that Docker should encrypt", "B: To prevent certain files from being sent to the build context", "C: To define which ports to expose", "D: To specify the base image"]},
+    {"index": 3, "text": "What does a multi-stage build achieve?", "options": ["A: It runs multiple containers simultaneously", "B: It builds the image in multiple regions", "C: It produces a smaller final image by separating build and runtime stages", "D: It creates multiple tags for the same image"]},
+    {"index": 4, "text": "Which instruction defines the default command run when a container starts?", "options": ["A: RUN", "B: ENTRYPOINT only", "C: CMD", "D: START"]}
+  ],
+  "answer_key": ["B", "B", "B", "C", "C"]
+}

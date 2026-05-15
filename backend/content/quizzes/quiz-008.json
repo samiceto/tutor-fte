@@ -1,0 +1,13 @@
+{
+  "id": "quiz-008",
+  "chapter_id": "ch-008",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "What is the key difference between a ConfigMap and a Secret?", "options": ["A: ConfigMaps are larger", "B: Secrets are encrypted by default; ConfigMaps are not", "C: ConfigMaps are for non-sensitive config; Secrets are for sensitive data", "D: They are identical in function"]},
+    {"index": 1, "text": "How are Secret values stored in Kubernetes by default?", "options": ["A: AES-256 encrypted", "B: Base64 encoded (not encrypted)", "C: Plaintext", "D: SHA-256 hashed"]},
+    {"index": 2, "text": "Which field in a pod spec injects all keys from a ConfigMap as environment variables?", "options": ["A: env with configMapKeyRef", "B: envFrom with configMapRef", "C: volumes with configMap", "D: config with fromMap"]},
+    {"index": 3, "text": "What does marking a ConfigMap as 'immutable: true' do?", "options": ["A: Deletes it automatically after use", "B: Encrypts it", "C: Prevents changes and improves performance by reducing API server watch load", "D: Makes it available cluster-wide"]},
+    {"index": 4, "text": "Which of these is NOT a recommended practice for Secrets in production?", "options": ["A: Using RBAC to restrict Secret access", "B: Enabling encryption at rest in etcd", "C: Committing base64-encoded Secrets to Git", "D: Using an external secret manager like HashiCorp Vault"]}
+  ],
+  "answer_key": ["C", "B", "B", "C", "C"]
+}

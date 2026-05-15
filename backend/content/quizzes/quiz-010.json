@@ -1,0 +1,13 @@
+{
+  "id": "quiz-010",
+  "chapter_id": "ch-010",
+  "passing_score": 70,
+  "questions": [
+    {"index": 0, "text": "What is Continuous Integration (CI)?", "options": ["A: Automatically deploying code to production on every commit", "B: Automatically building and testing code on every push", "C: Integrating multiple microservices into one deployment", "D: Continuously monitoring production services"]},
+    {"index": 1, "text": "Where are GitHub Actions workflow files stored?", "options": ["A: In the repository root as *.yml files", "B: In .github/workflows/ directory", "C: In a GitHub-managed external storage", "D: In the Dockerfile"]},
+    {"index": 2, "text": "How should sensitive values like API tokens be handled in GitHub Actions?", "options": ["A: Hardcoded in the workflow YAML", "B: Stored in the repository as plaintext files", "C: Stored as GitHub Secrets and referenced as ${{ secrets.NAME }}", "D: Passed as command-line arguments"]},
+    {"index": 3, "text": "What does the 'needs' keyword do in a GitHub Actions workflow?", "options": ["A: Specifies required GitHub permissions", "B: Lists required repository files", "C: Creates a job dependency — the job only runs after the specified job succeeds", "D: Defines environment variables needed by the job"]},
+    {"index": 4, "text": "Why should you pin GitHub Action versions (e.g., @v4 instead of @latest)?", "options": ["A: To save storage space", "B: @latest does not work in private repositories", "C: To avoid breaking changes from action updates", "D: Pinned versions run faster"]}
+  ],
+  "answer_key": ["B", "B", "C", "C", "C"]
+}
