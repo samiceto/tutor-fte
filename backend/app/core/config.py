@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     admin_user_id: str = "admin-user"
+    cors_origins: str = "*"
 
 
 settings = Settings()

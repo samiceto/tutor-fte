@@ -1,0 +1,336 @@
+openapi: "3.1.0"
+info:
+  title: Course Companion FTE — Phase 2 Premium (Hybrid Intelligence) API
+  description: |
+    Premium-gated hybrid intelligence endpoints for the Course Companion FTE.
+    These routes perform LLM inference and require a paid premium subscription.
+    All Phase 1 deterministic endpoints remain unchanged at their existing paths.
+
+    Authentication: X-API-Key header (same as Phase 1).
+    User identity: X-User-ID header (same as Phase 1).
+    Premium gate: any request from a non-premium user_id returns 403 before any LLM call.
+  version: "2.0.0"
+
+servers:
+  - url: https://course-companion-fte.fly.dev
+    description: Production (Fly.io)
+  - url: http://localhost:8000
+    description: Local development
+
+security:
+  - ApiKeyAuth: []
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  parameters:
+    UserIdHeader:
+      name: X-User-ID
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Caller's user ID. Must belong to a premium user or 403 is returned.
+
+    AdminUserIdHeader:
+      name: X-User-ID
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Caller's user ID. Must match path `user_id` or be an admin user.
+
+  schemas:
+
+    GradeRequest:
+      type: object
+      required: [question_index, answer_text]
+      properties:
+        question_index:
+          type: integer
+          minimum: 0
+          description: Zero-based index of the question within the quiz.
+          example: 0
+        answer_text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: Student's free-form written answer.
+          example: "A container packages an application with its dependencies using namespace isolation..."
+
+    GradeResponse:
+      type: object
+      required: [quiz_id, question_index, score, correct_elements, missing_elements, explanation, estimated_cost_usd]
+      properties:
+        quiz_id:
+          type: string
+          example: "quiz-001"
+        question_index:
+          type: integer
+          example: 0
+        score:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: LLM-assigned score for the free-form answer.
+          example: 75
+        correct_elements:
+          type: array
+          items:
+            type: string
+          description: Aspects of the answer the student got right.
+          example: ["Correctly described namespace isolation", "Mentioned immutability"]
+        missing_elements:
+          type: array
+          items:
+            type: string
+          description: Key concepts missing or incorrect in the answer.
+          example: ["Did not mention cgroups for resource limits"]
+        explanation:
+          type: string
+          description: 1–3 sentence instructional explanation.
+          example: "Good understanding of isolation. Containers also use cgroups to enforce CPU/memory limits..."
+        estimated_cost_usd:
+          type: number
+          format: float
+          description: Estimated USD cost of this LLM call.
+          example: 0.000195
+
+    ChapterRecommendation:
+      type: object
+      required: [chapter_id, chapter_title, rationale]
+      properties:
+        chapter_id:
+          type: string
+          example: "ch-004"
+        chapter_title:
+          type: string
+          example: "Kubernetes Pods and Deployments"
+        rationale:
+          type: string
+          description: One-sentence justification based on the student's progress.
+          example: "Your container quiz score suggests readiness for orchestration concepts."
+
+    LearningPathResponse:
+      type: object
+      required: [user_id, recommendations, estimated_cost_usd]
+      properties:
+        user_id:
+          type: string
+          example: "user-abc123"
+        recommendations:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            $ref: "#/components/schemas/ChapterRecommendation"
+        estimated_cost_usd:
+          type: number
+          format: float
+          example: 0.000300
+
+    UsageRecord:
+      type: object
+      required: [id, feature, prompt_tokens, completion_tokens, estimated_cost_usd, created_at]
+      properties:
+        id:
+          type: integer
+          example: 42
+        feature:
+          type: string
+          enum: [assessments, learning_path]
+          example: "assessments"
+        prompt_tokens:
+          type: integer
+          example: 487
+        completion_tokens:
+          type: integer
+          example: 193
+        estimated_cost_usd:
+          type: number
+          format: float
+          example: 0.000189
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-05-15T14:23:00Z"
+
+    UsageResponse:
+      type: object
+      required: [user_id, total_cost_usd, records]
+      properties:
+        user_id:
+          type: string
+          example: "user-abc123"
+        total_cost_usd:
+          type: number
+          format: float
+          description: Sum of estimated_cost_usd across all records returned.
+          example: 0.00725
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/UsageRecord"
+
+    PremiumError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: "premium_required"
+        message:
+          type: string
+          example: "This feature requires a premium subscription. Upgrade at /upgrade."
+
+    LlmUnavailableError:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          example: "llm_unavailable"
+        message:
+          type: string
+          example: "The AI grading service is temporarily unavailable. Please try again shortly."
+
+paths:
+
+  /premium/assessments/{quiz_id}/grade:
+    post:
+      summary: Grade a free-form written answer with LLM feedback
+      description: |
+        Submits a student's free-form answer to a quiz question for LLM-powered grading.
+        Returns a score (0–100), correct/missing elements, and an instructional explanation.
+
+        **Premium required**: Non-premium users receive 403 before any LLM call.
+        **User-initiated only**: This endpoint must be called explicitly by the user.
+        **Cost tracked**: Every successful call is recorded in hybrid_usage.
+      operationId: gradeAssessment
+      parameters:
+        - name: quiz_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "quiz-001"
+        - $ref: "#/components/parameters/UserIdHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeRequest"
+      responses:
+        "200":
+          description: Grading result with score and structured feedback.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GradeResponse"
+        "403":
+          description: User does not have a premium subscription.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumError"
+        "404":
+          description: Quiz or question not found in R2.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                    example: "Quiz quiz-001 not found."
+        "422":
+          description: Validation error (empty answer or exceeds 2000 chars).
+        "503":
+          description: LLM API unavailable or returned malformed response.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmUnavailableError"
+
+  /premium/learning-path/{user_id}/recommend:
+    get:
+      summary: Get personalised chapter recommendations for a premium user
+      description: |
+        Analyses the user's completed chapters, quiz scores, and error patterns to
+        generate an ordered list of 3–5 recommended next chapters with rationale.
+
+        **Premium required**: Non-premium users receive 403 before any LLM call.
+        **User-initiated only**: This endpoint must be called explicitly by the user.
+        **Cost tracked**: Every successful call is recorded in hybrid_usage.
+      operationId: getLearningPath
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "user-abc123"
+        - $ref: "#/components/parameters/UserIdHeader"
+      responses:
+        "200":
+          description: Personalised learning path recommendations.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningPathResponse"
+        "403":
+          description: User does not have a premium subscription.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PremiumError"
+        "503":
+          description: LLM API unavailable or returned malformed response.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmUnavailableError"
+
+  /premium/usage/{user_id}:
+    get:
+      summary: Retrieve hybrid feature usage and cost for a user
+      description: |
+        Returns all hybrid_usage records for the specified user including token counts
+        and estimated USD cost per call.
+
+        **Access control**: The requesting user (X-User-ID) must match the path `user_id`
+        OR be an admin. Other users receive 403.
+        **No LLM call**: This is a deterministic read endpoint; no LLM is invoked.
+      operationId: getUserUsage
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "user-abc123"
+        - $ref: "#/components/parameters/AdminUserIdHeader"
+      responses:
+        "200":
+          description: Usage records and total cost for the user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageResponse"
+        "403":
+          description: Caller is not the user or an admin.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+                    example: "Access denied."
+        "404":
+          description: User not found.

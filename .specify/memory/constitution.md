@@ -1,19 +1,17 @@
 <!--
 === SYNC IMPACT REPORT ===
-Version change: (template) → 1.0.0
+Version change: 1.1.0 → 1.2.0
 Added sections:
-  - Hackathon Overview (Executive Summary)
-  - Step 1: Phase 1 Constitution (Zero-Backend-LLM)
-  - 7 Principles for Phase 1
-  - Phase Roadmap section
-  - Governance section
-Modified principles: N/A (initial fill from template)
-Removed sections: All placeholder bracket tokens replaced
+  - Step 3: Phase 3 Constitution (Full Web App — Next.js + Consolidated FastAPI)
+  - 6 Principles for Phase 3 (W-I through W-VI)
+Modified principles: N/A (Steps 1 and 2 untouched)
+Removed sections: none
 Templates checked:
   - .specify/templates/plan-template.md       ✅ compatible (Constitution Check section present)
   - .specify/templates/spec-template.md       ✅ compatible (FR/SC sections align)
   - .specify/templates/tasks-template.md      ✅ compatible (phased structure matches)
   - .specify/templates/phr-template.prompt.md ✅ compatible
+Phase Roadmap: Step 2 promoted to COMPLETE; Step 3 promoted from PENDING → ACTIVE
 Deferred TODOs: none
 === END SYNC IMPACT REPORT ===
 -->
@@ -188,13 +186,258 @@ secrets risk disqualification and real-world harm.
 
 ---
 
+## Step 2: Phase 2 Constitution — Hybrid Intelligence (Paid Premium)
+
+*This section governs all Phase 2 development. Phase 1 principles remain fully in effect
+for all non-hybrid routes. Hybrid routes are strictly additive and isolated.*
+
+### Phase 2 Goal
+
+Add selective backend intelligence that:
+- Delivers clear additional educational value beyond Phase 1 capabilities.
+- Is cost-justified as a premium feature (paid users only).
+- Is cleanly isolated from Phase 1 deterministic logic.
+- Demonstrates why each hybrid feature cannot be implemented with a zero-LLM design.
+
+**Architecture pattern**:
+
+```
+ChatGPT App
+ ↓
+Backend
+ ├─ Deterministic APIs (Phase 1, zero-LLM, unchanged)
+ └─ Hybrid Intelligence APIs (Phase 2, premium-gated)
+     └─ LLM calls (OpenAI / Anthropic)
+```
+
+### Selected Hybrid Features
+
+Two features are activated for Phase 2:
+
+| Feature | What It Does | Why LLM Is Necessary |
+|---------|-------------|----------------------|
+| **B. LLM-Graded Assessments** | Evaluates free-form written answers with detailed, rubric-aligned feedback | Rule-based grading cannot evaluate open-ended reasoning or partial credit in prose |
+| **A. Adaptive Learning Path** | Analyzes per-user progress patterns and generates personalized chapter recommendations | Requires multi-variable reasoning over learning history; BM25/rule-based heuristics produce brittle, non-contextual results |
+
+### Core Principles
+
+#### P-I. Hybrid Intelligence Is Feature-Scoped (NON-NEGOTIABLE)
+
+LLM calls MUST be confined to the two selected hybrid features only. All other backend
+routes MUST remain zero-LLM as per Phase 1 Principle I.
+
+- Hybrid routes MUST reside under dedicated URL prefixes: `/premium/assessments/*`
+  and `/premium/learning-path/*`.
+- No LLM logic MUST bleed into Phase 1 routes (`/chapters`, `/quizzes`, `/progress`,
+  `/search`, `/access`).
+- **Disqualification trigger**: any LLM call detected outside the `/premium/*` prefix
+  during code review or API audit.
+
+*Rationale*: Scope containment ensures Phase 1 auditability is preserved and prevents
+runaway cost from unintentional LLM use.
+
+#### P-II. User-Initiated Triggers Only
+
+Hybrid features MUST be activated exclusively by explicit user request. Auto-triggering
+hybrid features on page load, quiz completion, or any background event is forbidden.
+
+- Each hybrid endpoint MUST require an explicit HTTP call initiated by the user
+  (via ChatGPT function tool or direct API call).
+- No webhooks, background jobs, or scheduled tasks MUST invoke LLM APIs automatically.
+
+*Rationale*: User-initiated invocation keeps costs predictable, preserves user agency,
+and avoids surprise charges to premium subscribers.
+
+#### P-III. Premium Gate Enforcement
+
+Hybrid endpoints MUST verify premium status before executing any LLM call.
+
+- `GET /access/check?feature=assessments` and `GET /access/check?feature=learning-path`
+  MUST return a 403 for non-premium users before any LLM token is consumed.
+- The access check MUST be the first operation in every hybrid handler — no partial
+  processing before the gate.
+- ChatGPT MUST gracefully communicate premium upsell when a 403 is returned.
+
+*Rationale*: Revenue sustainability requires that LLM costs are offset by premium
+subscriptions. A pre-LLM gate ensures zero cost leakage to free-tier users.
+
+#### P-IV. Per-User Cost Tracking
+
+Every LLM call in a hybrid route MUST record token usage and estimated USD cost against
+the requesting user ID.
+
+- Cost data MUST be stored in a `hybrid_usage` table (or equivalent) with columns:
+  `user_id`, `feature`, `prompt_tokens`, `completion_tokens`, `estimated_cost_usd`,
+  `created_at`.
+- A `/premium/usage/{user_id}` endpoint MUST expose cost data (admin or self only).
+- Monthly cost per user MUST be surfaced in the hackathon cost analysis document.
+
+*Rationale*: Transparent cost tracking is a Phase 2 judging criterion. Hidden costs
+are explicitly listed as a disqualifying violation.
+
+#### P-V. Hybrid Route Isolation and Separate Spec Artifacts
+
+Each hybrid feature MUST have its own spec, plan, and tasks files under
+`specs/2-phase2-<feature-slug>/`.
+
+- Hybrid routes MUST be implemented in separate FastAPI routers
+  (`app/routers/premium_assessments.py`, `app/routers/premium_learning_path.py`).
+- Phase 1 routers MUST NOT be modified to accommodate Phase 2 logic.
+- Integration tests for hybrid routes MUST be in `backend/tests/premium/` and MUST
+  mock LLM API calls to avoid real token spend in CI.
+
+*Rationale*: Isolation enables independent deployment, rollback, and auditability of
+each hybrid feature without risk to the proven Phase 1 baseline.
+
+#### P-VI. Why-Hybrid Justification Required
+
+Every hybrid feature MUST include a written justification explaining why the feature
+cannot be implemented with a zero-LLM design.
+
+- Justification MUST appear in `specs/2-phase2-<feature-slug>/spec.md` under a
+  "Why LLM Is Necessary" section.
+- Justification MUST reference specific limitations of rule-based or BM25 approaches.
+- Vague justifications ("LLM is smarter") are not acceptable.
+
+*Rationale*: Phase 2 judging criteria explicitly require teams to demonstrate that
+hybrid features are genuinely LLM-dependent, not convenience choices.
+
+---
+
+## Step 3: Phase 3 Constitution — Full Web App (Next.js + Consolidated FastAPI)
+
+*This section governs all Phase 3 development. All Phase 1 and Phase 2 principles
+remain fully in effect. Phase 3 adds a Next.js web frontend and consolidates all
+backend APIs into a single unified set.*
+
+### Phase 3 Goal
+
+Deliver a full end-to-end, standalone web application that:
+- Replaces the ChatGPT App frontend with a purpose-built Next.js/React LMS dashboard.
+- Exposes all Phase 1 (deterministic) and Phase 2 (premium/LLM) features through a
+  single, unified FastAPI backend — no separate API sets.
+- Requires no external AI frontend (ChatGPT, OpenAI Agents SDK) to operate.
+- Provides rich UI: progress visuals, chapter navigation, quiz interface, admin panel.
+
+**Architecture pattern**:
+
+```
+Web App (Next.js)
+ ↓
+Backend (Single Unified FastAPI)
+ ├─ Deterministic APIs  (Phase 1 — zero-LLM)
+ └─ Hybrid Intelligence APIs  (Phase 2 — premium-gated LLM)
+```
+
+### Core Principles
+
+#### W-I. Single Unified API Set (NON-NEGOTIABLE)
+
+Phase 3 MUST use a single consolidated FastAPI backend serving all features.
+
+- Phase 1 deterministic routes (`/chapters`, `/quizzes`, `/progress`, `/search`,
+  `/access`) and Phase 2 premium routes (`/premium/*`) MUST coexist in one API.
+- No duplicate or shadow API sets MUST be created for the web frontend.
+- The same `openapi.yaml` contracts from Phase 1 and Phase 2 govern Phase 3
+  backend calls; no breaking changes to existing endpoint contracts are permitted.
+- The Next.js frontend MUST call the backend exclusively via these existing API
+  contracts.
+
+*Rationale*: A single API set eliminates synchronisation drift between frontends,
+reduces operational surface area, and allows Phase 1/2 ChatGPT App and Phase 3
+Web App to coexist without a forked backend.
+
+#### W-II. Next.js as the Sole Phase 3 Frontend
+
+The Phase 3 web interface MUST be built with **Next.js (React)**. No other frontend
+framework is permitted for this phase.
+
+- Next.js App Router MUST be used (not Pages Router).
+- All page components MUST be React Server Components by default; client components
+  (`"use client"`) MUST be used only where interactivity requires it.
+- The Next.js app MUST reside in a `webapp/` directory at the repository root,
+  separate from the `backend/` and `agent/` directories.
+- Authentication context (user ID, tier) MUST be managed via Next.js session cookies
+  or server-side session; no user credentials MUST be exposed to the browser.
+
+*Rationale*: Next.js App Router provides server-side rendering for fast initial page
+loads, co-located data fetching, and React's component model for the LMS dashboard UI.
+
+#### W-III. Full LMS Feature Surface
+
+The Next.js web app MUST expose all features from Phase 1 and Phase 2 through its UI:
+
+| Feature Group | UI Requirement |
+|--------------|----------------|
+| Content Delivery | Chapter reader with Markdown rendering |
+| Navigation | Sidebar or breadcrumb with next/previous chapter links |
+| Grounded Q&A | Chat or search panel calling `/search` endpoint |
+| Rule-Based Quizzes | Interactive quiz UI with score display |
+| Progress Tracking | Dashboard showing completion %, streaks, chapter history |
+| Freemium Gate | Upgrade prompt / paywall UI for premium-only content |
+| LLM-Graded Assessments (Phase 2) | Free-form text input with structured feedback display |
+| Adaptive Learning Path (Phase 2) | Recommended chapters panel with per-chapter rationale |
+| Premium Usage / Cost | Admin or user cost dashboard showing `hybrid_usage` records |
+
+*Rationale*: Phase 3 is the full-product delivery milestone. All eight features must
+be accessible without the ChatGPT intermediary.
+
+#### W-IV. End-to-End Standalone Operation
+
+The Phase 3 system MUST operate fully without ChatGPT, the OpenAI Agents SDK frontend,
+or any external AI intermediary.
+
+- The Next.js app MUST call the FastAPI backend directly via HTTP (fetch / axios /
+  server actions); it MUST NOT proxy requests through any AI agent layer.
+- The `agent/` directory (Phase 1/2 OpenAI Agents SDK frontend) remains in the repo
+  but is NOT a dependency of Phase 3 and MUST NOT be imported or required.
+- A user completing the full course journey (onboard → read → quiz → track → premium)
+  MUST be achievable entirely within the Next.js web app.
+
+*Rationale*: Standalone operation validates that the backend API contract is complete
+and self-sufficient — the core deliverable of the hackathon's Full Web App phase.
+
+#### W-V. Frontend–Backend Deployment Separation
+
+The Next.js app and FastAPI backend MUST be independently deployable.
+
+- Next.js app: deployed to **Vercel** (recommended) or equivalent static/serverless host.
+- FastAPI backend: continues on **Fly.io** (already deployed in Phase 1/2).
+- CORS MUST be configured on the FastAPI backend to allow requests from the production
+  Next.js origin.
+- A `NEXT_PUBLIC_BACKEND_URL` environment variable MUST point the Next.js app to the
+  backend; no hardcoded URLs are permitted in Next.js source files.
+- Both deployments MUST have their own `.env.example` files documenting all required
+  variables.
+
+*Rationale*: Independent deployment allows frontend and backend to be updated, scaled,
+and rolled back separately — matching the decoupled architecture established in Phase 1.
+
+#### W-VI. Spec-Driven Development Compliance (Phase 3)
+
+The same SDD workflow used in Phases 1 and 2 MUST be followed for Phase 3:
+
+1. `/sp.specify` → `specs/3-phase3-web-app/spec.md`
+2. `/sp.plan` → `specs/3-phase3-web-app/plan.md`
+3. `/sp.tasks` → `specs/3-phase3-web-app/tasks.md`
+4. Implement tasks in Red-Green-Refactor order
+5. Record every user input as a PHR in `history/prompts/`
+
+Spec artifacts for Phase 3 MUST cover both the Next.js frontend and any backend
+changes (CORS, env config). Judges will verify SDD compliance across all three phases.
+
+*Rationale*: Consistent SDD compliance across all phases is a graded criterion.
+Breaking the workflow for the most complex phase would undermine the evaluation.
+
+---
+
 ## Phase Roadmap (Append-Only)
 
-*Each step below is appended when that phase begins. Step 1 is active.*
+*Each step below is appended when that phase begins.*
 
-- **Step 1** ✅ ACTIVE — Zero-Backend-LLM Phase 1 (this section)
-- **Step 2** 🔒 PENDING — Hybrid Intelligence Phase 2 (to be appended)
-- **Step 3** 🔒 PENDING — Full Web App Phase 3 (to be appended)
+- **Step 1** ✅ COMPLETE — Zero-Backend-LLM Phase 1
+- **Step 2** ✅ COMPLETE — Hybrid Intelligence Phase 2
+- **Step 3** ✅ ACTIVE — Full Web App Phase 3 (this section)
 
 ---
 
@@ -223,4 +466,4 @@ project. Compliance is mandatory for all contributors.
 - Zero-Backend-LLM compliance MUST be verified via code review + API audit
   before Phase 1 is declared complete.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-14 | **Last Amended**: 2026-05-14
+**Version**: 1.2.0 | **Ratified**: 2026-05-14 | **Last Amended**: 2026-05-15

@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Security
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security.api_key import APIKeyHeader
 
 from app.core.config import settings
@@ -33,6 +34,14 @@ app = FastAPI(
     description="Zero-LLM deterministic backend for Cloud-Native Python tutoring.",
     version="1.0.0",
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins.split(","),
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["X-API-Key", "X-User-ID", "Content-Type"],
 )
 
 from app.routers import access, chapters, progress, quizzes, search  # noqa: E402
