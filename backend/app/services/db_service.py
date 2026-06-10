@@ -15,10 +15,50 @@ async def upsert_user(db: AsyncSession, user_id: str, tier: str = "free") -> Non
     await db.commit()
 
 
+async def get_user_status(db: AsyncSession, user_id: str) -> tuple[str, datetime | None, bool]:
+    """Effective (tier, premium_until, premium_used). Auto-reverts expired timed premium to free.
+
+    premium_until is NULL for permanent/admin-granted premium (never expires) and a
+    timestamp for demo timed premium (reverts to free once it passes). premium_used stays
+    True after the one-time trial is consumed, so the user can never upgrade again.
+    """
+    result = await db.execute(select(User).where(User.user_id == user_id))
+    user = result.scalar_one_or_none()
+    if user is None:
+        return "free", None, False
+    if (
+        user.tier == "premium"
+        and user.premium_until is not None
+        and user.premium_until <= datetime.utcnow()
+    ):
+        user.tier = "free"
+        user.premium_until = None
+        await db.commit()
+        return "free", None, bool(user.premium_used)
+    return user.tier, user.premium_until, bool(user.premium_used)
+
+
 async def get_user_tier(db: AsyncSession, user_id: str) -> str:
-    result = await db.execute(select(User.tier).where(User.user_id == user_id))
-    row = result.scalar_one_or_none()
-    return row or "free"
+    tier, _, _ = await get_user_status(db, user_id)
+    return tier
+
+
+async def grant_timed_premium(db: AsyncSession, user_id: str, minutes: int) -> datetime | None:
+    """Grant the one-time demo premium for `minutes`.
+
+    Returns the expiry timestamp, or None if this user has already used their trial.
+    """
+    await upsert_user(db, user_id)
+    result = await db.execute(select(User).where(User.user_id == user_id))
+    user = result.scalar_one()
+    if user.premium_used:
+        return None
+    premium_until = datetime.utcnow() + timedelta(minutes=minutes)
+    user.tier = "premium"
+    user.premium_until = premium_until
+    user.premium_used = True
+    await db.commit()
+    return premium_until
 
 
 async def mark_chapter_complete(db: AsyncSession, user_id: str, chapter_id: str) -> None:

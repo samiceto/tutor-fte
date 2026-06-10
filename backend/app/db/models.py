@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -13,6 +13,10 @@ class User(Base):
 
     user_id: Mapped[str] = mapped_column(String, primary_key=True)
     tier: Mapped[str] = mapped_column(String, default="free")
+    # NULL = permanent (admin-granted); a timestamp = timed premium that auto-reverts to free.
+    premium_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # True once the one-time demo premium trial has been used (blocks any re-grant).
+    premium_used: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     __table_args__ = (CheckConstraint("tier IN ('free', 'premium')", name="tier_values"),)

@@ -44,7 +44,7 @@ app.add_middleware(
     allow_headers=["X-API-Key", "X-User-ID", "Content-Type"],
 )
 
-from app.routers import access, chapters, progress, quizzes, search  # noqa: E402
+from app.routers import access, admin, chapters, progress, quizzes, search  # noqa: E402
 from app.routers import premium_assessments, premium_learning_path, premium_usage  # noqa: E402
 
 app.include_router(chapters.router, prefix="/chapters", tags=["chapters"])
@@ -52,6 +52,7 @@ app.include_router(search.router, prefix="/search", tags=["search"])
 app.include_router(quizzes.router, prefix="/quizzes", tags=["quizzes"])
 app.include_router(progress.router, prefix="/progress", tags=["progress"])
 app.include_router(access.router, prefix="/access", tags=["access"])
+app.include_router(admin.router, prefix="/admin", tags=["admin"])
 app.include_router(premium_assessments.router, prefix="/premium/assessments", tags=["premium"])
 app.include_router(premium_learning_path.router, prefix="/premium/learning-path", tags=["premium"])
 app.include_router(premium_usage.router, prefix="/premium/usage", tags=["premium"])

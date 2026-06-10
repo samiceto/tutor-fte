@@ -7,6 +7,7 @@ import { Flame, CircleCheckBig, Trophy, ArrowRight, LayoutDashboard } from "luci
 import { useSession } from "@/context/SessionContext";
 import { clientFetch, isApiError } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
+import { UpgradeButton } from "@/components/premium/UpgradeButton";
 import { cn } from "@/lib/utils";
 import type { ProgressSummary } from "@/lib/types";
 
@@ -140,6 +141,12 @@ export function ProgressSidebar() {
                   <MiniStat icon={Trophy} label="Avg" value={avgQuiz !== null ? `${avgQuiz}%` : "—"} className="text-violet-500" />
                 </div>
               </>
+            )}
+
+            {hydrated && !loading && userId && (
+              <div className="border-t border-border pt-4">
+                <UpgradeButton size="sm" />
+              </div>
             )}
           </div>
 

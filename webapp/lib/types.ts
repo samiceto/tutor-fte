@@ -120,6 +120,22 @@ export interface UserSession {
   userTier: "free" | "premium" | null;
 }
 
+export interface TierStatus {
+  user_id: string;
+  tier: "free" | "premium";
+  premium_until: string | null;
+  seconds_remaining: number;
+  premium_used: boolean;
+  can_upgrade: boolean;
+}
+
+export interface UpgradeResult {
+  user_id: string;
+  tier: "premium";
+  premium_until: string;
+  seconds_remaining: number;
+}
+
 export type ApiError =
   | { type: "premium_required"; message: string }
   | { type: "not_found"; message: string }

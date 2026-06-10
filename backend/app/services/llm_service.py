@@ -3,12 +3,12 @@ import json
 import openai
 from fastapi import Depends, Header, HTTPException
 from openai import AsyncOpenAI
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.db.database import get_db
-from app.db.models import HybridUsage, User
+from app.db.models import HybridUsage
+from app.services import db_service
 
 OPENAI_INPUT_PRICE_PER_TOKEN = 0.00000015   # $0.15 / 1M input tokens
 OPENAI_OUTPUT_PRICE_PER_TOKEN = 0.00000060  # $0.60 / 1M output tokens
@@ -55,9 +55,9 @@ async def require_premium(
     x_user_id: str = Header(...),
     db: AsyncSession = Depends(get_db),
 ) -> str:
-    result = await db.execute(select(User).where(User.user_id == x_user_id))
-    user = result.scalar_one_or_none()
-    if not user or user.tier != "premium":
+    # get_user_status auto-reverts expired timed (demo) premium to free before the check.
+    tier, _, _ = await db_service.get_user_status(db, x_user_id)
+    if tier != "premium":
         raise HTTPException(
             status_code=403,
             detail={"error": "premium_required", "message": "This feature requires a premium subscription."},
@@ -76,7 +76,11 @@ async def grade_assessment(
     system_prompt = (
         "You are an expert Cloud-Native Python instructor grading a student assessment. "
         "Evaluate the student's answer against the rubric. Be constructive and specific. "
-        "Return valid JSON matching the schema exactly."
+        "Return ONLY a JSON object with EXACTLY these keys: "
+        '"score" (integer 0-100), '
+        '"correct_elements" (array of short strings the student got right), '
+        '"missing_elements" (array of short strings the student missed or got wrong), '
+        '"explanation" (a concise string explaining the score).'
     )
     user_message = (
         f"QUESTION: {question_text}\n"
@@ -101,7 +105,18 @@ async def grade_assessment(
     await write_usage_record(db, user_id, "assessments", usage.prompt_tokens, usage.completion_tokens, cost)
 
     content = json.loads(response.choices[0].message.content)
-    return {**content, "estimated_cost_usd": cost}
+    # Normalize to the response contract so an off-schema LLM reply can't 500 the router.
+    try:
+        score = int(content.get("score", 0))
+    except (TypeError, ValueError):
+        score = 0
+    return {
+        "score": max(0, min(100, score)),
+        "correct_elements": content.get("correct_elements") or [],
+        "missing_elements": content.get("missing_elements") or [],
+        "explanation": content.get("explanation") or "",
+        "estimated_cost_usd": cost,
+    }
 
 
 async def recommend_learning_path(
@@ -123,7 +138,11 @@ async def recommend_learning_path(
     system_prompt = (
         "You are an adaptive learning advisor for a Cloud-Native Python course. "
         "Recommend the student's next chapters based on their progress data. "
-        "Return valid JSON with 3-5 recommendations."
+        'Return ONLY a JSON object with a "recommendations" array of 3-5 items. '
+        "Each item must have EXACTLY these keys: "
+        '"chapter_id" (a chapter id from the AVAILABLE list), '
+        '"chapter_title" (its title), '
+        '"rationale" (a short string explaining why it is recommended next).'
     )
     user_message = (
         f"COMPLETED CHAPTERS (id | title | quiz_score):\n{completed_text}\n\n"
@@ -148,4 +167,12 @@ async def recommend_learning_path(
     await write_usage_record(db, user_id, "learning_path", usage.prompt_tokens, usage.completion_tokens, cost)
 
     content = json.loads(response.choices[0].message.content)
-    return {**content, "estimated_cost_usd": cost}
+    # Normalize each recommendation to ChapterRecommendation's fields (tolerate key aliases).
+    recommendations = []
+    for rec in content.get("recommendations") or []:
+        recommendations.append({
+            "chapter_id": rec.get("chapter_id") or rec.get("id") or "",
+            "chapter_title": rec.get("chapter_title") or rec.get("title") or "",
+            "rationale": rec.get("rationale") or rec.get("reason") or "",
+        })
+    return {"recommendations": recommendations, "estimated_cost_usd": cost}

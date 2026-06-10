@@ -18,5 +18,8 @@ class Settings(BaseSettings):
     admin_user_id: str = "admin-user"
     cors_origins: str = "*"
 
+    # Demo: a self-serve upgrade grants premium for this many minutes, then auto-reverts to free.
+    demo_premium_minutes: int = 10
+
 
 settings = Settings()
