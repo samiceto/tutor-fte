@@ -76,7 +76,7 @@ export default function QuizPage() {
     return (
       <div className="space-y-4">
         <ErrorMessage error={quizError} />
-        <Link href={`/chapters/${id}`} className="text-sm text-blue-600 hover:underline">
+        <Link href={`/chapters/${id}`} className="text-sm font-medium text-primary hover:underline">
           ← Back to Chapter
         </Link>
       </div>
@@ -94,10 +94,13 @@ export default function QuizPage() {
   return (
     <div className="space-y-8 max-w-2xl">
       <div>
-        <Link href={`/chapters/${id}`} className="text-sm text-slate-500 hover:text-slate-700">
+        <Link
+          href={`/chapters/${id}`}
+          className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
           ← Back to Chapter
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">Chapter Quiz</h1>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight">Chapter Quiz</h1>
       </div>
 
       {!result ? (

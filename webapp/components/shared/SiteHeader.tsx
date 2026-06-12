@@ -1,22 +1,13 @@
-"use client";
-
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { GraduationCap, LayoutDashboard, BarChart3, Home } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-const NAV = [
-  { href: "/", label: "Home", icon: Home, exact: true },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin", label: "Usage", icon: BarChart3 },
-];
+import { GraduationCap } from "lucide-react";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { MobileStatsDrawer } from "@/components/shared/MobileStatsDrawer";
+import { UpgradeButton } from "@/components/premium/UpgradeButton";
 
 export function SiteHeader() {
-  const pathname = usePathname();
-
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/75">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+      <nav className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-80">
           <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
             <GraduationCap className="size-5" aria-hidden="true" />
@@ -27,26 +18,11 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-1">
-          {NAV.map(({ href, label, icon: Icon, exact }) => {
-            const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
-            return (
-              <Link
-                key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                <Icon className="size-4" aria-hidden="true" />
-                <span className="hidden sm:inline">{label}</span>
-              </Link>
-            );
-          })}
+        <div className="flex items-center gap-1.5">
+          {/* On lg+ the upgrade button lives in the dashboard sidebar. */}
+          <UpgradeButton compact size="sm" className="lg:hidden" />
+          <ThemeToggle />
+          <MobileStatsDrawer />
         </div>
       </nav>
     </header>

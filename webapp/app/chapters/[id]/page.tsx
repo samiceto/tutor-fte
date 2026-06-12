@@ -4,6 +4,8 @@ import { ChapterReader } from "@/components/chapter/ChapterReader";
 import { NavigationBar } from "@/components/chapter/NavigationBar";
 import { PremiumGate } from "@/components/premium/PremiumGate";
 import { ErrorMessage } from "@/components/shared/ErrorMessage";
+import { ArrowLeft, ArrowRight, BookOpen } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import type { Chapter, AccessCheck, ApiError } from "@/lib/types";
 import Link from "next/link";
 
@@ -24,8 +26,12 @@ export default async function ChapterPage({ params }: PageProps) {
     return (
       <div className="space-y-4">
         <ErrorMessage error={chapter as ApiError} />
-        <Link href="/" className="text-sm text-blue-600 hover:underline">
-          ← Back to Chapters
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Back to Chapters
         </Link>
       </div>
     );
@@ -36,26 +42,36 @@ export default async function ChapterPage({ params }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <Link href="/" className="text-sm text-slate-500 hover:text-slate-700">
-          ← All Chapters
+      <header className="space-y-2">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          All Chapters
         </Link>
-        <h1 className="mt-2 text-2xl font-bold">{chapter.title}</h1>
-        <div className="flex items-center gap-4 mt-1">
-          <span className="text-sm text-muted-foreground">Chapter {chapter.order}</span>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{chapter.title}</h1>
+        <div className="flex flex-wrap items-center gap-3">
+          <Badge variant="secondary" className="gap-1.5">
+            <BookOpen className="size-3.5" aria-hidden="true" />
+            Chapter {chapter.order}
+          </Badge>
           <Link
             href={`/chapters/${id}/quiz`}
-            className="text-sm font-medium text-blue-600 hover:text-blue-800"
+            className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:underline"
           >
-            Take Quiz →
+            Take Quiz
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-      </div>
+      </header>
 
       {accessGranted ? (
         <>
-          <ChapterReader content={chapter.content} />
-          <NavigationBar previousId={chapter.previous_id} nextId={chapter.next_id} />
+          <div className="rounded-xl border border-border bg-card px-5 py-6 ring-1 ring-foreground/[0.03] sm:px-8 sm:py-8">
+            <ChapterReader content={chapter.content} />
+            <NavigationBar previousId={chapter.previous_id} nextId={chapter.next_id} />
+          </div>
         </>
       ) : (
         <PremiumGate featureName="This Chapter" />

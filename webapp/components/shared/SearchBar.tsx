@@ -51,7 +51,7 @@ export function SearchBar() {
     <div className="relative w-full max-w-md">
       <input
         type="search"
-        className="w-full rounded-md border bg-white px-4 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-slate-400"
+        className="w-full rounded-md border border-input bg-background px-4 py-2 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
         placeholder="Search chapters..."
         value={query}
         onChange={handleChange}
@@ -59,15 +59,15 @@ export function SearchBar() {
         onFocus={() => results.length > 0 && setOpen(true)}
       />
       {open && results.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full rounded-md border bg-white shadow-lg">
+        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-md border border-border bg-popover shadow-lg">
           {results.map((r) => (
             <li key={r.id}>
               <button
-                className="w-full text-left px-4 py-2 hover:bg-slate-50 text-sm"
+                className="w-full cursor-pointer px-4 py-2 text-left text-sm transition-colors hover:bg-accent"
                 onMouseDown={() => handleSelect(r.chapter_id)}
               >
-                <p className="font-medium text-slate-800">{r.chapter_id}</p>
-                <p className="text-xs text-slate-500 line-clamp-1">{r.text}</p>
+                <p className="font-medium text-foreground">{r.chapter_id}</p>
+                <p className="text-xs text-muted-foreground line-clamp-1">{r.text}</p>
               </button>
             </li>
           ))}

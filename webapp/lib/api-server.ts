@@ -1,5 +1,5 @@
 import { getServerSession } from "./session-server";
-import { mapError, isApiError } from "./api";
+import { mapError } from "./api";
 import type { ApiError } from "./types";
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8000";

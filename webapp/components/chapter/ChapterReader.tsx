@@ -9,7 +9,7 @@ interface ChapterReaderProps {
 
 export function ChapterReader({ content }: ChapterReaderProps) {
   return (
-    <article className="prose prose-slate max-w-none">
+    <article className="prose prose-slate max-w-none break-words dark:prose-invert prose-pre:overflow-x-auto">
       <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
     </article>
   );

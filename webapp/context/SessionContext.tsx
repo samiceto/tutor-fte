@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { getClientSession, setSession as writeCookie } from "@/lib/session";
 import { clientFetch, isApiError } from "@/lib/api";
 
@@ -32,19 +40,24 @@ const SessionContext = createContext<SessionContextValue>({
   refreshTier: () => {},
 });
 
+const emptySubscribe = () => () => {};
+
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const [userId, setUserIdState] = useState<string | null>(null);
+  // Cookie-backed session id: null during SSR, resolved synchronously after
+  // hydration via useSyncExternalStore (no setState-in-effect needed).
+  const cookieUserId = useSyncExternalStore(emptySubscribe, getClientSession, () => null);
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const [overrideUserId, setOverrideUserId] = useState<string | null>(null);
+  const userId = overrideUserId ?? cookieUserId;
+
   const [userTier, setUserTier] = useState<"free" | "premium" | null>(null);
   const [secondsRemaining, setSecondsRemaining] = useState(0);
   const [premiumUsed, setPremiumUsed] = useState(false);
   const [upgrading, setUpgrading] = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => {
-    const id = getClientSession();
-    if (id) setUserIdState(id);
-    setHydrated(true);
-  }, []);
 
   const refreshTier = useCallback(() => {
     if (!userId) return;
@@ -60,14 +73,11 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     });
   }, [userId]);
 
-  // Resolve tier whenever the session changes.
+  // Resolve tier whenever the session changes. A session id is never cleared
+  // once set, so there is nothing to reset on the null branch — tier state
+  // already holds its defaults until the first session exists.
   useEffect(() => {
-    if (!userId) {
-      setUserTier(null);
-      setSecondsRemaining(0);
-      setPremiumUsed(false);
-      return;
-    }
+    if (!userId) return;
     refreshTier();
   }, [userId, refreshTier]);
 
@@ -96,7 +106,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
 
   const setUserId = (id: string) => {
     writeCookie(id);
-    setUserIdState(id);
+    setOverrideUserId(id);
   };
 
   const upgrade = useCallback(async (): Promise<boolean> => {

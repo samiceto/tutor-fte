@@ -20,7 +20,7 @@ export function AssessmentInput({ onSubmit, loading }: AssessmentInputProps) {
 
   return (
     <div className="space-y-2">
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-muted-foreground">
         Write a detailed free-form answer to receive AI feedback.
       </p>
       <Textarea

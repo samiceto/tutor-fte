@@ -25,7 +25,7 @@ export function QuizForm({ quiz, onSubmit, loading = false }: QuizFormProps) {
     <div className="space-y-6">
       {quiz.questions.map((q) => (
         <div key={q.index} className="space-y-2">
-          <p className="font-medium text-slate-800">
+          <p className="font-medium text-foreground">
             {q.index + 1}. {q.text}
           </p>
           <div className="space-y-1">
@@ -37,8 +37,8 @@ export function QuizForm({ quiz, onSubmit, loading = false }: QuizFormProps) {
                   key={opt}
                   className={`flex items-center gap-3 cursor-pointer rounded-lg border p-3 text-sm transition-colors ${
                     selected
-                      ? "border-blue-400 bg-blue-50"
-                      : "border-slate-200 hover:bg-slate-50"
+                      ? "border-primary/50 bg-accent text-accent-foreground"
+                      : "border-border bg-card hover:bg-muted/60"
                   }`}
                 >
                   <input
@@ -47,7 +47,7 @@ export function QuizForm({ quiz, onSubmit, loading = false }: QuizFormProps) {
                     value={optLetter}
                     checked={selected}
                     onChange={() => setAnswers((a) => ({ ...a, [q.index]: optLetter }))}
-                    className="accent-blue-600"
+                    className="accent-primary"
                     disabled={loading}
                   />
                   {opt}

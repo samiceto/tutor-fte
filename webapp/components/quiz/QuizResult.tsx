@@ -17,8 +17,8 @@ export function QuizResult({ result, quiz }: QuizResultProps) {
         <Badge
           className={
             isPassed
-              ? "bg-green-100 text-green-800 border-green-300"
-              : "bg-red-100 text-red-800 border-red-300"
+              ? "border-emerald-300 bg-emerald-100 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "border-red-300 bg-red-100 text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
           }
         >
           {isPassed ? "Passed" : "Failed"}
@@ -42,8 +42,8 @@ export function QuizResult({ result, quiz }: QuizResultProps) {
                       key={opt}
                       className={`rounded px-3 py-2 text-sm ${
                         isCorrect
-                          ? "bg-green-50 text-green-800 border border-green-200"
-                          : "text-slate-600"
+                          ? "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                          : "text-muted-foreground"
                       }`}
                     >
                       {isCorrect ? "✓ " : "  "}
